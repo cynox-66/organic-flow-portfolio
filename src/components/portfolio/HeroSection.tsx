@@ -24,7 +24,7 @@ const HeroSection = () => {
             opacity: 1,
             duration: 1.2,
             stagger: 0.15,
-            ease: "power3.out",
+            ease: "power3.out"
           }
         );
       }
@@ -50,8 +50,8 @@ const HeroSection = () => {
               trigger: sectionRef.current,
               start: "top top",
               end: "bottom top",
-              scrub: 1,
-            },
+              scrub: 1
+            }
           });
         });
       }
@@ -64,8 +64,8 @@ const HeroSection = () => {
           trigger: sectionRef.current,
           start: "top top",
           end: "bottom top",
-          scrub: 1.5,
-        },
+          scrub: 1.5
+        }
       });
 
       gsap.to(blob2Ref.current, {
@@ -75,8 +75,8 @@ const HeroSection = () => {
           trigger: sectionRef.current,
           start: "top top",
           end: "bottom top",
-          scrub: 1,
-        },
+          scrub: 1
+        }
       });
     }, sectionRef);
 
@@ -86,33 +86,33 @@ const HeroSection = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-    >
+      className="relative min-h-screen flex items-center justify-center overflow-hidden">
+
       {/* Background blobs */}
       <div
         ref={blob1Ref}
         className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] animate-blob-morph opacity-40"
         style={{
           background:
-            "linear-gradient(135deg, hsl(14, 100%, 83%), hsl(45, 100%, 70%))",
-        }}
-      />
+          "linear-gradient(135deg, hsl(14, 100%, 83%), hsl(45, 100%, 70%))"
+        }} />
+
       <div
         ref={blob2Ref}
         className="absolute bottom-[-15%] left-[-10%] w-[500px] h-[500px] animate-blob-morph opacity-30"
         style={{
           background:
-            "linear-gradient(225deg, hsl(45, 100%, 70%), hsl(0, 100%, 68%))",
-          animationDelay: "-4s",
-        }}
-      />
+          "linear-gradient(225deg, hsl(45, 100%, 70%), hsl(0, 100%, 68%))",
+          animationDelay: "-4s"
+        }} />
+
 
       {/* Content */}
       <div className="relative z-10 px-6 md:px-12 max-w-6xl mx-auto">
         <h1
           ref={headlineRef}
-          className="font-display font-extrabold text-foreground leading-[0.95] tracking-tight"
-        >
+          className="font-display font-extrabold text-foreground leading-[0.95] tracking-tight my-[90px]">
+
           <span className="hero-line block text-5xl md:text-7xl lg:text-[6rem]">
             I craft digital
           </span>
@@ -126,8 +126,8 @@ const HeroSection = () => {
 
         <p
           ref={subtitleRef}
-          className="mt-8 text-lg md:text-xl text-muted-foreground max-w-xl font-body leading-relaxed"
-        >
+          className="mt-8 text-lg md:text-xl text-muted-foreground max-w-xl font-body leading-relaxed">
+
           Full-stack developer specializing in immersive web experiences,
           creative interfaces, and systems that move with intention.
         </p>
@@ -135,20 +135,20 @@ const HeroSection = () => {
         <div ref={ctaRef} className="mt-10 flex gap-4 flex-wrap">
           <a
             href="#projects"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-foreground text-background font-display font-semibold text-sm tracking-wide hover:scale-105 transition-transform duration-300"
-          >
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-foreground text-background font-display font-semibold text-sm tracking-wide hover:scale-105 transition-transform duration-300">
+
             View my work
           </a>
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-foreground/20 font-display font-semibold text-sm tracking-wide hover:bg-foreground/5 transition-colors duration-300"
-          >
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-foreground/20 font-display font-semibold text-sm tracking-wide hover:bg-foreground/5 transition-colors duration-300">
+
             Get in touch
           </a>
         </div>
       </div>
-    </section>
-  );
+    </section>);
+
 };
 
 export default HeroSection;
