@@ -1,13 +1,38 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useLenis } from "@/hooks/useLenis";
+import HeroSection from "@/components/portfolio/HeroSection";
+import WaveDivider from "@/components/portfolio/WaveDivider";
+import AboutSection from "@/components/portfolio/AboutSection";
+import ProjectsSection from "@/components/portfolio/ProjectsSection";
+import SkillsSection from "@/components/portfolio/SkillsSection";
+import ContactSection from "@/components/portfolio/ContactSection";
 
 const Index = () => {
+  useLenis();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
+    <main className="bg-background overflow-x-hidden">
+      <HeroSection />
+      <WaveDivider
+        fillTop="hsl(40, 33%, 97%)"
+        fillBottom="hsl(30, 60%, 95%)"
+      />
+      <AboutSection />
+      <WaveDivider
+        fillTop="hsl(45, 70%, 93%)"
+        fillBottom="hsl(40, 33%, 97%)"
+      />
+      <ProjectsSection />
+      <WaveDivider
+        fillTop="hsl(40, 33%, 97%)"
+        fillBottom="hsl(40, 33%, 97%)"
+      />
+      <SkillsSection />
+      <WaveDivider
+        fillTop="hsl(40, 33%, 97%)"
+        fillBottom="hsl(0, 80%, 90%)"
+      />
+      <ContactSection />
+    </main>
   );
 };
 
