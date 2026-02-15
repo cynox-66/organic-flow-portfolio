@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  darkMode: ["class"],
+  darkMode: ["selector", "[data-theme='dark']"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
@@ -74,14 +74,22 @@ export default {
           to: { height: "0" },
         },
         "blob-morph": {
-          "0%, 100%": { borderRadius: "60% 40% 30% 70% / 60% 30% 70% 40%" },
+          "0%": { borderRadius: "60% 40% 30% 70% / 60% 30% 70% 40%" },
+          "25%": { borderRadius: "40% 60% 50% 50% / 50% 60% 40% 60%" },
           "50%": { borderRadius: "30% 60% 70% 40% / 50% 60% 30% 60%" },
+          "75%": { borderRadius: "50% 40% 60% 40% / 40% 50% 60% 50%" },
+          "100%": { borderRadius: "60% 40% 30% 70% / 60% 30% 70% 40%" },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-12px)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "blob-morph": "blob-morph 8s ease-in-out infinite",
+        "blob-morph": "blob-morph 10s ease-in-out infinite",
+        "float": "float 6s ease-in-out infinite",
       },
     },
   },
