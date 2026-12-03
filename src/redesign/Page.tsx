@@ -8,7 +8,16 @@ import Cat from "./Cat";
 import Orb from "./Orb";
 import NameCanvas from "./NameCanvas";
 import { PROJECTS, NODES } from "./data";
-import { FAQ, LINKEDIN } from "./seo";
+import { LINKEDIN } from "./seo";
+
+const ASKED: { q: string; a: string }[] = [
+  { q: "So what have you actually built?", a: "Five things so far. Faultline shows the blast radius of a code change. RailNiyojan is a railway planner I built for a hackathon. Kachmo is my web studio. Meridian is a local-first notes and planner app. TrueIntent is a test-mode payment guardrail for AI agents. Pick one above and poke it." },
+  { q: "What do you build with?", a: "React, Next.js and GSAP up front. Node and Python behind it. Postgres, SQLite and Prisma for data. MCP and LLM tooling when agents get involved. Vercel to ship it." },
+  { q: "Open source, really?", a: "Really, and I am still at it. 13 merged PRs in Hiero/Heka, 5 in Krkn, and 4 in KubeArmor still waiting for review. I keep sending more." },
+  { q: "Is RailNiyojan a real production system?", a: "No. It is a hackathon prototype. On a test corridor it placed 81 of 90 jobs, and a human still signs off on every plan. Please do not let it run an actual railway yet." },
+  { q: "Do you use AI to build?", a: "Yes, and I also build tools for AI coding agents, like the Faultline MCP server. TrueIntent is me thinking about what happens when those agents hold a wallet." },
+  { q: "Fine, how do I reach you?", a: "The form below. It lands straight in my inbox, no bots in between. GitHub and LinkedIn work too." },
+];
 import { isLite } from "./lite";
 import "./redesign.css";
 
@@ -340,18 +349,18 @@ const RedesignPage = () => {
         </div>
         <div className="rd-oss rd-reveal">
           <p className="rd-mono rd-accent">Open source</p>
-          <p className="rd-lead">Also: 13 merged PRs in Hiero/Heka, 5 in Krkn, 4 open in KubeArmor. Yes, strangers merged my code.</p>
+          <p className="rd-lead">Also: 13 merged PRs in Hiero/Heka, 5 in Krkn, 4 in KubeArmor still open. Yes, strangers merged my code, and I am not done.</p>
           <a href="https://github.com/cynox-66" target="_blank" rel="noopener noreferrer" className="rd-link">github.com/cynox-66 ↗</a>
         </div>
       </section>
 
       <section id="faq" className="rd-sec rd-wrap rd-faq" aria-labelledby="faq-h">
         <div className="rd-reveal rd-sec-head">
-          <p className="rd-mono rd-accent">03 / Quick answers</p>
-          <h2 id="faq-h">Short answers, in case you skimmed.</h2>
+          <p className="rd-mono rd-accent">03 / Asked a lot-ish</p>
+          <h2 id="faq-h">Skimmers, this one is for you.</h2>
         </div>
         <div className="rd-faq-list rd-reveal">
-          {FAQ.slice(1).map((f) => (
+          {ASKED.map((f) => (
             <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
           ))}
         </div>
