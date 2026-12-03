@@ -50,7 +50,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       lh = fs * 0.86; setF(ctx);
       const meas = () => [Math.ceil(ctx.measureText(L1).width), Math.ceil(ctx.measureText(L2).width)];
       let [a, b] = meas(); let w = Math.max(a, b) + 8;
-      const avail = Math.min(vw - 48, 1150);
+      const avail = Math.max(160, Math.min(vw - 48, 1150));
       if (w > avail) { fs = fs * (avail / w) * 0.98; lh = fs * 0.86; setF(ctx); [a, b] = meas(); w = Math.max(a, b) + 8; }
       lineW[0] = a; lineW[1] = b;
       W = w + Math.ceil(fs * 0.06); H = Math.ceil(lh * 2 + fs * 0.12);
@@ -187,7 +187,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       g0.addColorStop(0, "#f4f1ee"); g0.addColorStop(0.35 + sh * 0.3, "#ffd9bf"); g0.addColorStop(1, "#f4f1ee");
       ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
       if (mouse.active) {
-        const sp = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, fs * 0.9);
+        const sp = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, Math.max(1, fs * 0.9));
         sp.addColorStop(0, "rgba(255,138,76,.5)"); sp.addColorStop(1, "rgba(255,138,76,0)");
         ctx.fillStyle = sp; ctx.fillRect(0, 0, W, H);
       }

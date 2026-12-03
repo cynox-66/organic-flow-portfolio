@@ -6,7 +6,6 @@ import Silk from "./Silk";
 const NodesViz = lazy(() => import("./NodesViz"));
 import Cat from "./Cat";
 import Orb from "./Orb";
-import OrbDust from "./OrbDust";
 import NameCanvas from "./NameCanvas";
 import { PROJECTS, NODES } from "./data";
 import { isLite } from "./lite";
@@ -258,7 +257,7 @@ const RedesignPage = () => {
       {!gone && <Loader onWake={wake} onDone={done} />}
       <a className="rd-skip" href="#stack">Skip to content</a>
       <div className="rd-progress" />
-      <div ref={orb} className="rd-orb-fixed" data-on="0" aria-hidden="true">{!isLite() && <OrbDust />}{!isLite() && <Orb className="rd-orb" />}{isLite() && <div className="rd-orb-lite" />}</div>
+      <div ref={orb} className="rd-orb-fixed" data-on="0" aria-hidden="true">{!isLite() && <Orb className="rd-orb" />}{isLite() && <div className="rd-orb-lite" />}</div>
       <header className="rd-nav">
         <a href="#top" className="rd-logo rd-mono">DJ<i>.</i></a>
         <nav>

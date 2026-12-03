@@ -154,8 +154,8 @@
 .rd-sec,.rd-marquee,.rd-foot{position:relative;z-index:1}
 .rd-hero{z-index:2}
 .rd-orb-fixed{position:fixed;left:0;top:0;width:min(44vw,520px);aspect-ratio:1;z-index:0;pointer-events:none;opacity:0;will-change:transform,opacity}
-.rd-orb-fixed .rd-orb{width:100%;height:100%;display:block;position:relative;z-index:1;opacity:1;filter:none}
-.rd-orb-lite{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 34% 38%,rgba(255,196,160,.9) 0,rgba(255,196,160,.35) 2px,rgba(255,196,160,0) 6px),radial-gradient(circle at 58% 30%,rgba(255,255,255,.9) 0,rgba(255,255,255,.35) 1px,rgba(255,255,255,0) 3px),radial-gradient(circle at 66% 56%,rgba(176,150,255,.9) 0,rgba(176,150,255,.35) 2px,rgba(176,150,255,0) 6px),radial-gradient(circle at 42% 66%,rgba(255,196,160,.9) 0,rgba(255,196,160,.35) 1px,rgba(255,196,160,0) 3px),radial-gradient(circle at 54% 48%,rgba(255,255,255,.9) 0,rgba(255,255,255,.35) 1px,rgba(255,255,255,0) 3px),radial-gradient(circle at 28% 58%,rgba(176,150,255,.9) 0,rgba(176,150,255,.35) 2px,rgba(176,150,255,0) 6px),radial-gradient(circle at 72% 38%,rgba(255,196,160,.9) 0,rgba(255,196,160,.35) 1px,rgba(255,196,160,0) 3px),radial-gradient(circle at 35% 30%,rgba(255,178,134,.5),rgba(120,80,220,.35) 45%,rgba(8,8,11,0) 70%)}
+.rd-orb-fixed .rd-orb{width:100%;height:100%;display:block;position:static;opacity:1;filter:none}
+.rd-orb-lite{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,178,134,.5),rgba(120,80,220,.35) 45%,rgba(8,8,11,0) 70%)}
 /* layers */
 .rd-sec-head h2{max-width:18ch}
 .rd-layers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px);margin-top:clamp(28px,4vw,56px);align-items:start}
@@ -229,4 +229,3 @@
 @media (prefers-reduced-motion:reduce){.rd-glow,.rd-cat .tail,.rd-roll i{animation:none!important}}
 .rd-hero-bg{animation:rdbgin 1.2s ease both}@keyframes rdbgin{from{opacity:0}}
 
-.rd-orb-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.rd-orb-dust.back{z-index:0}.rd-orb-dust.front{z-index:2}
