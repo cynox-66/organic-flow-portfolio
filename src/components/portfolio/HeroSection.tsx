@@ -236,12 +236,6 @@ const HeroSection = forwardRef<HeroHandle>((_, ref) => {
         ease: EASE.linear.gsap,
       }, 0);
 
-      parallaxTl.to(photoWrapRef.current, {
-        yPercent: -8 * pm,
-        duration: 1,
-        ease: EASE.linear.gsap,
-      }, 0);
-
       parallaxTl.to(nameRef.current, {
         yPercent: -3 * pm,
         duration: 1,
@@ -566,53 +560,6 @@ const HeroSection = forwardRef<HeroHandle>((_, ref) => {
                     →
                   </span>
                 </a>
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN — Image only (field lives at section level) */}
-            <div
-              ref={photoWrapRef}
-              className="hidden md:block flex-shrink-0 ml-12 lg:ml-20 will-change-transform relative"
-              style={{ zIndex: 4 }}
-            >
-              <div
-                ref={imageWrapperRef}
-                className="overflow-hidden will-change-transform relative"
-                style={{
-                  visibility: "hidden",
-                  width: "clamp(280px, 22vw, 380px)",
-                  height: "clamp(340px, 28vw, 480px)",
-                  borderRadius: "1.5rem",
-                  maskImage:
-                    "radial-gradient(ellipse 92% 92% at 50% 50%, black 65%, transparent 100%)",
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 92% 92% at 50% 50%, black 65%, transparent 100%)",
-                  boxShadow:
-                    "var(--dm-hero-portrait-shadow)",
-                  transform: "translateZ(0)",
-                  backfaceVisibility: "hidden",
-                }}
-              >
-                <img
-                  src="/portrait.webp"
-                  alt="Dev Jaiswal — portrait"
-                  className="w-full h-full select-none"
-                  style={{
-                    objectFit: "cover",
-                    objectPosition: "center 20%",
-                  }}
-                  draggable={false}
-                  loading="eager"
-                />
-                {/* Inner highlight */}
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      "var(--dm-hero-portrait-highlight)",
-                    borderRadius: "1.5rem",
-                  }}
-                />
               </div>
             </div>
           </div>
