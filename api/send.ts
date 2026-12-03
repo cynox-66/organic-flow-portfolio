@@ -61,7 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             <p style="margin: 0 0 12px; font-size: 13px; color: #666;">Message</p>
             <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.6; white-space: pre-wrap;">${safeMessage}</p>
           </div>
-          <p style="font-size: 11px; color: #999;">Sent from devjaiswal.com contact form</p>
+          <p style="font-size: 11px; color: #999;">Sent from the devjaiswal.me contact form</p>
         </div>
       `,
       text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,

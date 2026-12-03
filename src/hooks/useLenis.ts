@@ -7,6 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const useLenis = () => {
   useEffect(() => {
+    if (window.matchMedia("(pointer:coarse)").matches) return; // native scroll on touch: smoother, cheaper
     const lenis = new Lenis({
       duration: 1.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
