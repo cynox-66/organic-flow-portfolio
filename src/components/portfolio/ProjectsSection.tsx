@@ -42,31 +42,77 @@ interface ProjectData {
   liveUrl?: string;
   githubUrl: string;
   screenshots: string[];
+  stats?: { label: string; value: string }[];
 }
 
 // ---- Data ----
 
 const PROJECTS: ProjectData[] = [
   {
-    title: "Portfolio Pilot",
+    title: "RailNiyojan (Aavart)",
     thesis:
-      "A capital reallocation simulator with real-time risk analysis and scroll-driven data interpolation.",
-    systemType: "Web",
-    tags: ["React", "GSAP", "TypeScript"],
+      "Integrated railway maintenance block planning: three departments' job lists solved jointly, with a human approving every plan.",
+    systemType: "Full-stack",
+    tags: ["Next.js", "Python", "OR-Tools"],
     accent: "hsl(18, 90%, 70%)",
     highlights: [
-      "Scroll-driven data interpolation animating live sector allocation bars and risk gauges",
-      "Real-time portfolio rebalancing with drag-to-adjust allocation controls",
-      "System overlay messaging responds to risk threshold breaches",
-      "Advisory decision engine with confidence scoring and human-readable reasoning",
-      "Agent memory persistence tracking risk posture trends across sessions",
+      "Merges Track, Signal and Traction weekly job feeds with validation before anything reaches the solver",
+      "Constraint solver places 81 of 90 jobs on a test corridor and cuts section closure by 62.6% against a serial baseline",
+      "Every placement is explained, and unplaced jobs carry machine-readable reason codes",
+      "Decision-support only: no plan is released until a named human approves it, enforced by a test",
+      "Built for Smart India Hackathon (SIH26027) as Team Aavart",
     ],
     architecture:
-      "Event-driven pipeline: market data ingest → risk engine → decision layer → UI hydration. The advisory system evaluates positions against sector concentration limits, outputting explainable hold/trim/block decisions with confidence scores. Agent memory retains cross-session posture for trend analysis.",
-    techLine: "React · TypeScript · Vite · Tailwind CSS · Alpaca API",
-    liveUrl: "https://euphonious-quokka-c1650b.netlify.app",
-    githubUrl: "https://github.com/cynox-66/BuriBuri_Trading",
-    screenshots: ["/portfolio_pilot1.webp", "/portfolio_pilot2.webp"],
+      "Department CSV/JSON feeds → validation and canonical merge → immutable hash-identified snapshot → estimate pre-pass → OR-Tools solver → explainable candidate plan → human approval gate. Next.js front end over a Python solving service.",
+    techLine: "Next.js · TypeScript · Python · OR-Tools",
+    githubUrl: "https://github.com/cynox-66/Aavart",
+    screenshots: [],
+    stats: [
+      { label: "Jobs placed", value: "81 / 90" },
+      { label: "Closure reduction", value: "-62.6%" },
+      { label: "Work per closed minute", value: "2.68x" },
+    ],
+  },
+  {
+    title: "Faultline",
+    thesis:
+      "See what a code or service change could affect before you hand it to an AI. Read-only dependency and blast-radius analysis.",
+    systemType: "Full-stack",
+    tags: ["TypeScript", "MCP", "Postgres"],
+    accent: "hsl(45, 100%, 70%)",
+    highlights: [
+      "Service map over a 60-service dependency table, labelling each service High, Degraded or Uncertain by its weakest link",
+      "Codebase map using static import analysis of JS/TS, never executing user code",
+      "Ships as an MCP server and plugin for Claude Code, Codex and Antigravity, published to npm",
+      "Hosted web app on Vercel with Neon Postgres for share links",
+      "Built for Innovedam 2026 (PS-04) with Team SPD",
+    ],
+    architecture:
+      "Shared analysis core → MCP stdio server (six tools) and hosted web app. The service map applies explicit path-strength rules; the codebase map builds an import graph per allowed folder. Share links persist to Postgres.",
+    techLine: "TypeScript · React · Node.js · MCP · Neon Postgres · Vercel",
+    liveUrl: "https://faultline-team-spd.vercel.app/app/",
+    githubUrl: "https://github.com/cynox-66/Team-SPD",
+    screenshots: ["/faultline.webp"],
+  },
+  {
+    title: "Kachmo Studios",
+    thesis:
+      "My web studio. Production sites, client work and a lead pipeline tool, built and shipped end to end.",
+    systemType: "Web",
+    tags: ["Next.js", "Vercel", "Postgres"],
+    accent: "hsl(30, 90%, 70%)",
+    highlights: [
+      "Studio site at kachmo.in, designed and deployed by me",
+      "Delivered a live client engagement for an e-commerce brand, from audit to handover",
+      "Concept builds for local brands, including a storefront and an enquiry-led site",
+      "Internal pipeline tool for prospecting and outreach on Next.js and Neon Postgres",
+    ],
+    architecture:
+      "Next.js and React front ends deployed on Vercel and Netlify, Neon Postgres for the internal tooling, with GitHub-based deploys.",
+    techLine: "Next.js · React · Node.js · Postgres · Vercel",
+    liveUrl: "https://kachmo.in",
+    githubUrl: "https://github.com/cynox-66",
+    screenshots: ["/kachmo.webp"],
   },
   {
     title: "Meridian",
@@ -74,39 +120,18 @@ const PROJECTS: ProjectData[] = [
       "An Electron-based productivity system with local-first architecture and offline persistence.",
     systemType: "Desktop",
     tags: ["Electron", "React", "SQLite"],
-    accent: "hsl(45, 100%, 70%)",
-    highlights: [
-      "IPC bridge architecture between renderer and main process for secure data flow",
-      "SQLite-powered offline persistence — no cloud dependency required",
-      "Custom window chrome with native drag regions and frameless design",
-      "Workspace panel with search, quick thoughts, and organized note collections",
-      "Rich text editor with formatting toolbar, multiple page support, and auto-save",
-    ],
-    architecture:
-      "Three-layer stack: Electron main process (file I/O, SQLite, system tray) → IPC bridge (typed channels, validation) → React renderer (state management, UI). The workspace maintains a searchable index of notes and quick thoughts with block-level granularity. Journal and habit tracking run as background services.",
-    techLine: "Electron · React · SQLite · TypeScript · Prisma",
-    githubUrl:
-      "https://github.com/cynox-66/Desktop-based-electron-Productivity-app",
-    screenshots: ["/meridian1.webp", "/meridian2.webp", "/meridian3.webp"],
-  },
-  {
-    title: "Mini SPV Node",
-    thesis:
-      "A lightweight Bitcoin node monitor with peer-level telemetry and raw TCP protocol parsing.",
-    systemType: "Infrastructure",
-    tags: ["Node.js", "TCP Sockets", "Binary Parsing"],
     accent: "hsl(40, 80%, 72%)",
     highlights: [
-      "Raw TCP socket connections to Bitcoin peers without running a full node",
-      "Custom binary protocol parsing for block headers and transaction inventory",
-      "Peer-level telemetry with connection health monitoring and latency tracking",
-      "Minimal resource footprint — SPV verification without full chain storage",
+      "IPC bridge architecture between renderer and main process for secure data flow",
+      "SQLite-powered offline persistence with no cloud dependency",
+      "Spatial infinite-canvas editor with structured daily tracking",
+      "Rich text editor with formatting toolbar, multiple pages and auto-save",
     ],
     architecture:
-      "Direct TCP connection to Bitcoin network peers using the native wire protocol. Handshake → version exchange → header sync → inventory relay. Binary parser decodes varints, compact-size integers, and double-SHA256 hashes. Health monitor tracks per-peer latency, last-seen timestamps, and connection stability scores.",
-    techLine: "Node.js · TCP Sockets · Binary Protocol · Bitcoin P2P",
-    githubUrl: "https://github.com/cynox-66/mini-spv-node",
-    screenshots: [],
+      "Three-layer stack: Electron main process (file I/O, SQLite) → typed IPC bridge → React renderer with Zustand state.",
+    techLine: "Electron · React · SQLite · TypeScript · Zustand",
+    githubUrl: "https://github.com/cynox-66/Meridian",
+    screenshots: ["/meridian1.webp", "/meridian2.webp", "/meridian3.webp"],
   },
 ];
 
@@ -124,10 +149,12 @@ const ScreenshotGallery = ({
   screenshots,
   accent,
   title,
+  stats,
 }: {
   screenshots: string[];
   accent: string;
   title: string;
+  stats?: { label: string; value: string }[];
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const imgRef = useRef<HTMLDivElement>(null);
@@ -152,11 +179,11 @@ const ScreenshotGallery = ({
     }
   }, []);
 
-  // No screenshots — minimalist code block
+  // No screenshots: stats card
   if (screenshots.length === 0) {
     return (
       <div
-        className="rounded-2xl overflow-hidden"
+        className="rounded-2xl overflow-hidden p-8"
         style={{
           background: "#1a1a22",
           border: "1px solid rgba(255,255,255,0.06)",
@@ -164,83 +191,28 @@ const ScreenshotGallery = ({
         }}
       >
         <div
-          className="px-4 py-2.5 flex items-center gap-2"
-          style={{
-            background: "#111116",
-            borderBottom: "1px solid rgba(255,255,255,0.04)",
-          }}
+          className="text-[10px] font-mono mb-6"
+          style={{ color: "rgba(255,255,255,0.35)", letterSpacing: "0.12em" }}
         >
-          <div className="flex gap-1.5">
-            <div className="w-2 h-2 rounded-full" style={{ background: "#ff5f57" }} />
-            <div className="w-2 h-2 rounded-full" style={{ background: "#febc2e" }} />
-            <div className="w-2 h-2 rounded-full" style={{ background: "#28c840" }} />
-          </div>
-          <span
-            className="text-[10px] font-mono ml-2"
-            style={{ color: "rgba(255,255,255,0.3)" }}
-          >
-            index.js
-          </span>
+          {title.toUpperCase()} / MEASURED RESULTS
         </div>
-        <div className="p-5 font-mono text-[11px] leading-[1.8]" style={{ color: "rgba(255,255,255,0.6)" }}>
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>1</span>
-            <span style={{ color: "hsl(18,90%,70%)", marginLeft: 16 }}>const</span>
-            <span style={{ color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>net</span>
-            <span style={{ color: "rgba(255,255,255,0.4)", marginLeft: 6 }}>=</span>
-            <span style={{ color: "hsl(40,80%,72%)", marginLeft: 6 }}>require</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>(</span>
-            <span style={{ color: "hsl(120,40%,65%)" }}>'net'</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>)</span>
-          </div>
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>2</span>
-            <span style={{ color: "hsl(18,90%,70%)", marginLeft: 16 }}>const</span>
-            <span style={{ color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>crypto</span>
-            <span style={{ color: "rgba(255,255,255,0.4)", marginLeft: 6 }}>=</span>
-            <span style={{ color: "hsl(40,80%,72%)", marginLeft: 6 }}>require</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>(</span>
-            <span style={{ color: "hsl(120,40%,65%)" }}>'crypto'</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>)</span>
-          </div>
-          <div style={{ height: 8 }} />
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>3</span>
-            <span style={{ color: "rgba(255,255,255,0.3)", marginLeft: 16 }}>// Connect to Bitcoin peer via TCP</span>
-          </div>
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>4</span>
-            <span style={{ color: "hsl(18,90%,70%)", marginLeft: 16 }}>const</span>
-            <span style={{ color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>socket</span>
-            <span style={{ color: "rgba(255,255,255,0.4)", marginLeft: 6 }}>=</span>
-            <span style={{ color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>net.</span>
-            <span style={{ color: "hsl(40,80%,72%)" }}>createConnection</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>(</span>
-            <span style={{ color: "hsl(200,60%,70%)" }}>8333</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>,</span>
-            <span style={{ color: "hsl(120,40%,65%)", marginLeft: 4 }}>'seed.bitcoin.sipa.be'</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>)</span>
-          </div>
-          <div style={{ height: 8 }} />
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>5</span>
-            <span style={{ color: "rgba(255,255,255,0.8)", marginLeft: 16 }}>socket.</span>
-            <span style={{ color: "hsl(40,80%,72%)" }}>on</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>(</span>
-            <span style={{ color: "hsl(120,40%,65%)" }}>'connect'</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>,</span>
-            <span style={{ color: "rgba(255,255,255,0.4)", marginLeft: 4 }}>() =&gt; {"{"}</span>
-          </div>
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>6</span>
-            <span style={{ color: "rgba(255,255,255,0.8)", marginLeft: 28 }}>sendVersionMessage</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>(socket)</span>
-          </div>
-          <div>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>7</span>
-            <span style={{ color: "rgba(255,255,255,0.4)", marginLeft: 16 }}>{"}"}</span>
-            <span style={{ color: "rgba(255,255,255,0.4)" }}>)</span>
-          </div>
+        <div className="space-y-5">
+          {(stats ?? []).map((s) => (
+            <div key={s.label}>
+              <div
+                className="font-display font-bold"
+                style={{ fontSize: 40, lineHeight: 1.1, color: accent }}
+              >
+                {s.value}
+              </div>
+              <div
+                className="font-mono text-[11px] mt-1"
+                style={{ color: "rgba(255,255,255,0.55)" }}
+              >
+                {s.label}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -688,6 +660,7 @@ const OverlayPanel = ({
                   screenshots={project.screenshots}
                   accent={project.accent}
                   title={project.title}
+                  stats={project.stats}
                 />
               </div>
             </div>
@@ -1018,9 +991,9 @@ const ProjectsSection = () => {
               letterSpacing: TYPE.h3.letterSpacing,
             }}
           >
-            Remaining Experiments
+            More Work
             <br />
-            <span className="text-gradient-peach">& Prototypes</span>
+            <span className="text-gradient-peach">& Open Source</span>
           </h3>
           <p
             className="font-body text-muted-foreground mb-10"
@@ -1029,7 +1002,7 @@ const ProjectsSection = () => {
               lineHeight: TYPE.body.lineHeight,
             }}
           >
-            Exploratory builds, iterations, and technical studies.
+            Hackathon builds, merged open-source contributions and experiments.
           </p>
 
           <a

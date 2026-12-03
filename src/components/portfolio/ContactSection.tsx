@@ -307,22 +307,16 @@ const ContactSection = () => {
         </div>
         <div className="flex gap-6">
           <a
-            href="#"
+            href="https://github.com/cynox-66" target="_blank" rel="noopener noreferrer"
             className="font-body text-sm text-foreground/40 link-underline hover:text-foreground/70 transition-colors duration-300"
           >
             GitHub
           </a>
           <a
-            href="#"
+            href="https://linkedin.com/in/devjaiswal" target="_blank" rel="noopener noreferrer"
             className="font-body text-sm text-foreground/40 link-underline hover:text-foreground/70 transition-colors duration-300"
           >
             LinkedIn
-          </a>
-          <a
-            href="#"
-            className="font-body text-sm text-foreground/40 link-underline hover:text-foreground/70 transition-colors duration-300"
-          >
-            Twitter
           </a>
         </div>
       </div>

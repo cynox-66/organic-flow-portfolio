@@ -1,4 +1,4 @@
-# Dev Jaiswal — Systems Engineer Portfolio
+# Dev Jaiswal — Full-Stack Developer Portfolio
 
 Live: https://www.devjaiswal.me/
 

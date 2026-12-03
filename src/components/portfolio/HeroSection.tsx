@@ -531,7 +531,7 @@ const HeroSection = forwardRef<HeroHandle>((_, ref) => {
                   backgroundClip: "text",
                 }}
               >
-                Systems Engineer
+                Full-Stack Developer
               </span>
               <span
                 ref={(el) => { heroTextRefs.current[2] = el; }}
@@ -543,7 +543,7 @@ const HeroSection = forwardRef<HeroHandle>((_, ref) => {
                   opacity: 0.7,
                 }}
               >
-                I design deterministic systems where motion reinforces structure and behavior is intentional.
+                I build and ship full-stack products with Next.js, Node.js, Python and Postgres, from database to deploy.
               </span>
 
               {/* CTA */}
