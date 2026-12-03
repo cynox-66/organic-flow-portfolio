@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "@/hooks/useLenis";
@@ -16,29 +16,38 @@ gsap.registerPlugin(ScrollTrigger);
 
 const STACK = ["Next.js", "React", "Node.js", "Python", "TypeScript", "Postgres", "SQLite", "MCP", "Electron", "Vercel"];
 
-const Loader = ({ onDone }: { onDone: () => void }) => {
+const Loader = ({ onWake, onDone }: { onWake: () => void; onDone: () => void }) => {
   const root = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fast = reduce || isLite();
     const obj = { v: 0 };
+    const dur = reduce ? 0.3 : fast ? 0.9 : 1.2;
     const tl = gsap.timeline({ onComplete: onDone });
-    tl.from(".rd-load-name span", { yPercent: 110, stagger: 0.04, duration: 0.7, ease: "expo.out" })
-      .to(obj, { v: 100, duration: reduce ? 0.3 : isLite() ? 0.8 : 1.3, ease: "power2.inOut", onUpdate: () => { if (num.current) num.current.textContent = String(Math.round(obj.v)).padStart(3, "0"); } }, 0.1)
-      .to(".rd-load-bar i", { scaleX: 1, duration: reduce ? 0.3 : isLite() ? 0.8 : 1.3, ease: "power2.inOut" }, 0.1)
-      .to(".rd-load-name span", { yPercent: -110, stagger: 0.025, duration: 0.5, ease: "power3.in" }, "+=0.15")
-      .to(root.current, { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, "-=0.2");
+    tl.set(".rd-ld-glow", { opacity: 0 })
+      .to(".rd-ld-glow", { opacity: 1, scale: 1.15, duration: dur + 0.8, ease: "sine.out" }, 0)
+      .from(".rd-ld-line span", { yPercent: 115, rotate: 4, stagger: 0.05, duration: 0.8, ease: "expo.out" }, 0.05)
+      .from(".rd-ld-z i", { opacity: 0, y: 8, stagger: 0.18, duration: 0.5, ease: "power2.out" }, 0.3)
+      .to(obj, { v: 100, duration: dur, ease: "power2.inOut", onUpdate: () => { if (num.current) num.current.textContent = String(Math.round(obj.v)).padStart(3, "0"); } }, 0.1)
+      .to(".rd-ld-bar i", { scaleX: 1, duration: dur, ease: "power2.inOut" }, 0.1)
+      .to(".rd-ld-z i", { y: -14, opacity: 0, stagger: 0.05, duration: 0.35, ease: "power2.in" }, ">0.05")
+      .to(".rd-ld-content", { opacity: 0, scale: 1.04, filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, ">-0.1")
+      .add(onWake, "<0.1")
+      .to(".rd-ld-top", { yPercent: -100, duration: 0.85, ease: "expo.inOut" }, "<0.05")
+      .to(".rd-ld-bot", { yPercent: 100, duration: 0.85, ease: "expo.inOut" }, "<");
     return () => { tl.kill(); };
-  }, [onDone]);
+  }, [onWake, onDone]);
   return (
     <div ref={root} className="rd-loader">
-      <div className="rd-load-name" aria-label="Dev Jaiswal">
-        {"DEV JAISWAL".split("").map((c, i) => (
-          <b key={i}><span>{c === " " ? "\u00a0" : c}</span></b>
-        ))}
+      <div className="rd-ld-top" /><div className="rd-ld-bot" />
+      <div className="rd-ld-glow" />
+      <div className="rd-ld-content" aria-label="Dev Jaiswal">
+        <div className="rd-ld-line" aria-hidden="true"><b><span>Dev</span></b></div>
+        <div className="rd-ld-line" aria-hidden="true"><b><span>Jaiswal</span><em className="rd-ld-z"><i>z</i><i>z</i><i>Z</i></em></b></div>
       </div>
-      <div className="rd-load-meta rd-mono"><span>Warming up</span><span ref={num}>000</span></div>
-      <div className="rd-load-bar"><i /></div>
+      <div className="rd-ld-meta rd-mono"><span>Waking up</span><span ref={num}>000</span></div>
+      <div className="rd-ld-bar"><i /></div>
     </div>
   );
 };
@@ -143,6 +152,9 @@ const Contact = () => {
 const RedesignPage = () => {
   useLenis();
   const [ready, setReady] = useState(false);
+  const [gone, setGone] = useState(false);
+  const wake = useCallback(() => setReady(true), []);
+  const done = useCallback(() => setGone(true), []);
   const [open, setOpen] = useState<string | null>("01");
   const [silk, setSilk] = useState(!isLite());
   useEffect(() => { if (silk) return; const t = setTimeout(() => setSilk(true), 2500); return () => clearTimeout(t); }, [silk]);
@@ -244,7 +256,7 @@ const RedesignPage = () => {
 
   return (
     <div ref={root} className="rd">
-      {!ready && <Loader onDone={() => setReady(true)} />}
+      {!gone && <Loader onWake={wake} onDone={done} />}
       <a className="rd-skip" href="#stack">Skip to content</a>
       <div className="rd-progress" />
       <div ref={orb} className="rd-orb-fixed" data-on="0" aria-hidden="true">{!isLite() && <Orb className="rd-orb" />}{isLite() && <div className="rd-orb-lite" />}<OrbDust /></div>
