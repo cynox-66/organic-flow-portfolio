@@ -258,7 +258,7 @@ const RedesignPage = () => {
         <div className="rd-hero-shade" />
         <div className="rd-wrap rd-hero-inner">
           <p className="rd-mono rd-hero-fade rd-accent">Full-stack dev · Pune · ships things</p>
-          <NameCanvas />
+          <NameCanvas awake={ready} />
           <p className="rd-hero-sub rd-hero-fade">I turn "wouldn't it be cool if" into deployed software. Next.js, Node, Python, Postgres, and a stubborn streak.</p>
           <div className="rd-hero-actions rd-hero-fade">
             <a className="rd-btn" href="#work">Show me the work</a>
