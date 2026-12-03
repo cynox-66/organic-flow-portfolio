@@ -1,3 +1,20 @@
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:600 800;font-display:swap;src:url(../assets/fonts/bricolage.woff2) format("woff2")}
+@font-face{font-family:"Geist";font-style:normal;font-weight:400 500;font-display:swap;src:url(../assets/fonts/geist.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:400 500;font-display:swap;src:url(../assets/fonts/geist-mono.woff2) format("woff2")}
+/* reset (replaces the old utility-framework base) */
+*,::before,::after{box-sizing:border-box;border:0 solid}
+html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;background:#08080b;line-height:inherit}
+h1,h2,h3,h4,p,ul,ol,li,figure,blockquote,dl,dd{margin:0}
+ul,ol{list-style:none;padding:0}
+img,svg,video,canvas{display:block;max-width:100%}
+img,video{height:auto}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit;margin:0;padding:0;background:transparent;border-radius:0}
+button{cursor:pointer;-webkit-appearance:button;appearance:button;background-image:none}
+textarea{resize:vertical}
+a{color:inherit;text-decoration:inherit}
+b,strong{font-weight:bolder}
+::placeholder{opacity:1;color:#9ca3af}
 .rd{--bg:#08080b;--fg:#f4f1ee;--dim:rgba(244,241,238,.55);--line:rgba(255,255,255,.1);--acc:#ffb286;--acc2:#a98bff;
   position:relative;background:var(--bg);color:var(--fg);font-family:'Geist',system-ui,sans-serif;min-height:100vh;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .rd *{box-sizing:border-box}
@@ -229,3 +246,14 @@
 @media (prefers-reduced-motion:reduce){.rd-glow,.rd-cat .tail,.rd-roll i{animation:none!important}}
 .rd-hero-bg{animation:rdbgin 1.2s ease both}@keyframes rdbgin{from{opacity:0}}
 
+
+.rd-proj-h{flex:1;min-width:0;font:inherit;letter-spacing:inherit;line-height:inherit}
+.rd-faq .rd-faq-list{border-top:1px solid var(--line);max-width:860px}
+.rd-faq details{border-bottom:1px solid var(--line)}
+.rd-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:clamp(19px,2.2vw,26px);letter-spacing:-.02em;transition:color .2s}
+.rd-faq summary::-webkit-details-marker{display:none}
+.rd-faq summary::after{content:"+";font-family:'Geist Mono',monospace;color:var(--acc);font-size:24px;transition:transform .3s}
+.rd-faq details[open] summary{color:var(--acc)}.rd-faq details[open] summary::after{transform:rotate(45deg)}
+.rd-faq summary:hover{color:var(--acc)}
+.rd-faq details p{padding:0 0 24px;max-width:68ch;color:var(--dim);font-size:17px;line-height:1.65}
+.rd-faq summary:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}

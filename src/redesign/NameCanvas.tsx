@@ -241,7 +241,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
   }, []);
   return (
     <h1 className="rd-name">
-      <span className="rd-sr">Dev Jaiswal</span>
+      <span className="rd-sr">Dev Jaiswal, full-stack developer in Pune</span>
       <canvas ref={ref} aria-hidden="true" />
     </h1>
   );

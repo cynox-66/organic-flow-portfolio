@@ -1,13 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLenis } from "@/hooks/useLenis";
+import { useLenis } from "../hooks/useLenis";
 import Silk from "./Silk";
 const NodesViz = lazy(() => import("./NodesViz"));
 import Cat from "./Cat";
 import Orb from "./Orb";
 import NameCanvas from "./NameCanvas";
 import { PROJECTS, NODES } from "./data";
+import { FAQ, LINKEDIN } from "./seo";
 import { isLite } from "./lite";
 import "./redesign.css";
 
@@ -75,6 +76,7 @@ const Visual = ({ kind }: { kind: "rail" | "gate" }) =>
 const Project = ({ p, open, onToggle, onHover }: { p: (typeof PROJECTS)[number]; open: boolean; onToggle: () => void; onHover: (img: string | null) => void }) => (
   <article className={`rd-proj ${open ? "is-open" : ""}`}>
     <div className="rd-proj-row">
+    <h3 className="rd-proj-h">
     <button
       className="rd-proj-head"
       onClick={onToggle}
@@ -87,6 +89,7 @@ const Project = ({ p, open, onToggle, onHover }: { p: (typeof PROJECTS)[number];
       <span className="rd-mono rd-dim rd-proj-kind">{p.kind}</span>
       <span className="rd-plus" aria-hidden="true" />
     </button>
+    </h3>
     <a className="rd-visit rd-mag" href={p.live ?? p.code} target="_blank" rel="noopener noreferrer" aria-label={`${p.live ? "Open live site" : "Open code"} for ${p.title}`}>
       {p.live ? "Live" : "Code"} <i>↗</i>
     </a>
@@ -105,7 +108,7 @@ const Project = ({ p, open, onToggle, onHover }: { p: (typeof PROJECTS)[number];
             </div>
           </div>
           <div className="rd-proj-media">
-            {p.image ? <img src={p.image} alt={`${p.title} preview`} loading="lazy" decoding="async" /> : p.visual ? <Visual kind={p.visual} /> : null}
+            {p.image ? <img src={p.image} alt={`${p.title} preview`} width={1200} height={750} loading="lazy" decoding="async" /> : p.visual ? <Visual kind={p.visual} /> : null}
           </div>
         </div>
       </div>
@@ -260,7 +263,7 @@ const RedesignPage = () => {
       <div ref={orb} className="rd-orb-fixed" data-on="0" aria-hidden="true">{!isLite() && <Orb className="rd-orb" />}{isLite() && <div className="rd-orb-lite" />}</div>
       <header className="rd-nav">
         <a href="#top" className="rd-logo rd-mono">DJ<i>.</i></a>
-        <nav>
+        <nav aria-label="Primary">
           <a href="#work">Work</a><a href="#stack">Stack</a><a href="#contact">Contact</a>
           <a className="rd-nav-cta" href="https://github.com/cynox-66" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </nav>
@@ -342,15 +345,27 @@ const RedesignPage = () => {
         </div>
       </section>
 
-      <section id="contact" className="rd-sec rd-wrap rd-split rd-contact">
+      <section id="faq" className="rd-sec rd-wrap rd-faq" aria-labelledby="faq-h">
+        <div className="rd-reveal rd-sec-head">
+          <p className="rd-mono rd-accent">03 / Quick answers</p>
+          <h2 id="faq-h">Short answers, in case you skimmed.</h2>
+        </div>
+        <div className="rd-faq-list rd-reveal">
+          {FAQ.slice(1).map((f) => (
+            <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+          ))}
+        </div>
+      </section>
+
+      <section id="contact" className="rd-sec rd-wrap rd-split rd-contact" aria-labelledby="contact-h">
         <div className="rd-reveal">
-          <p className="rd-mono rd-accent">03 / Contact</p>
-          <h2>Got something worth building?</h2>
+          <p className="rd-mono rd-accent">04 / Contact</p>
+          <h2 id="contact-h">Got something worth building?</h2>
           <p className="rd-lead">Write me. It lands straight in my inbox, no bots in between.</p>
           <Cat />
           <div className="rd-links">
             <a href="https://github.com/cynox-66" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            <a href="https://linkedin.com/in/devjaiswal" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           </div>
         </div>
         <div className="rd-reveal"><Contact /></div>
@@ -361,7 +376,7 @@ const RedesignPage = () => {
       <footer className="rd-foot rd-wrap rd-mono rd-dim"><span>© 2026 Dev Jaiswal</span><span>Hand-built in Pune. No template was harmed.</span></footer>
 
       <a href="#contact" className="rd-fab rd-btn" aria-label="Jump to contact form">Contact</a>
-      <div ref={prev} className={`rd-preview ${hoverImg ? "on" : ""}`}>{warm && PROJECTS.filter((q) => q.image).map((q) => <img key={q.id} src={q.image} alt="" decoding="async" className={hoverImg === q.image ? "show" : ""} />)}</div>
+      <div ref={prev} className={`rd-preview ${hoverImg ? "on" : ""}`}>{warm && PROJECTS.filter((q) => q.image).map((q) => <img key={q.id} src={q.image} alt="" width={1200} height={750} decoding="async" className={hoverImg === q.image ? "show" : ""} />)}</div>
     </div>
   );
 };
