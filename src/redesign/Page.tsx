@@ -17,37 +17,31 @@ gsap.registerPlugin(ScrollTrigger);
 const STACK = ["Next.js", "React", "Node.js", "Python", "TypeScript", "Postgres", "SQLite", "MCP", "Electron", "Vercel"];
 
 const Loader = ({ onWake, onDone }: { onWake: () => void; onDone: () => void }) => {
-  const root = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fast = reduce || isLite();
+    const dur = reduce ? 0.3 : isLite() ? 0.8 : 1.1;
     const obj = { v: 0 };
-    const dur = reduce ? 0.3 : fast ? 0.9 : 1.2;
     const tl = gsap.timeline({ onComplete: onDone });
-    tl.set(".rd-ld-glow", { opacity: 0 })
-      .to(".rd-ld-glow", { opacity: 1, scale: 1.15, duration: dur + 0.8, ease: "sine.out" }, 0)
-      .from(".rd-ld-line span", { yPercent: 115, rotate: 4, stagger: 0.05, duration: 0.8, ease: "expo.out" }, 0.05)
-      .from(".rd-ld-z i", { opacity: 0, y: 8, stagger: 0.18, duration: 0.5, ease: "power2.out" }, 0.3)
+    tl.from(".rd-ld-mark", { y: 10, duration: 0.6, ease: "expo.out" }, 0)
+      .from(".rd-ld-z i", { opacity: 0, y: 6, stagger: 0.16, duration: 0.45, ease: "power2.out" }, 0.25)
       .to(obj, { v: 100, duration: dur, ease: "power2.inOut", onUpdate: () => { if (num.current) num.current.textContent = String(Math.round(obj.v)).padStart(3, "0"); } }, 0.1)
       .to(".rd-ld-bar i", { scaleX: 1, duration: dur, ease: "power2.inOut" }, 0.1)
-      .to(".rd-ld-z i", { y: -14, opacity: 0, stagger: 0.05, duration: 0.35, ease: "power2.in" }, ">0.05")
-      .to(".rd-ld-content", { opacity: 0, scale: 1.04, filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, ">-0.1")
+      .to(".rd-ld-z i", { y: -10, opacity: 0, stagger: 0.05, duration: 0.3, ease: "power2.in" }, ">0.05")
+      .to(".rd-ld-content", { opacity: 0, duration: 0.3, ease: "power2.in" }, ">-0.1")
       .add(onWake, "<0.1")
-      .to(".rd-ld-top", { yPercent: -100, duration: 0.85, ease: "expo.inOut" }, "<0.05")
-      .to(".rd-ld-bot", { yPercent: 100, duration: 0.85, ease: "expo.inOut" }, "<");
+      .to(".rd-ld-top", { yPercent: -100, duration: 0.8, ease: "expo.inOut" }, "<0.05")
+      .to(".rd-ld-bot", { yPercent: 100, duration: 0.8, ease: "expo.inOut" }, "<");
     return () => { tl.kill(); };
   }, [onWake, onDone]);
   return (
-    <div ref={root} className="rd-loader">
+    <div className="rd-loader" role="status" aria-label="Loading">
       <div className="rd-ld-top" /><div className="rd-ld-bot" />
-      <div className="rd-ld-glow" />
-      <div className="rd-ld-content" aria-label="Dev Jaiswal">
-        <div className="rd-ld-line" aria-hidden="true"><b><span>Dev</span></b></div>
-        <div className="rd-ld-line" aria-hidden="true"><b><span>Jaiswal</span><em className="rd-ld-z"><i>z</i><i>z</i><i>Z</i></em></b></div>
+      <div className="rd-ld-content">
+        <div className="rd-ld-mark" aria-hidden="true">DJ<span>.</span><em className="rd-ld-z"><i>z</i><i>z</i><i>Z</i></em></div>
+        <div className="rd-ld-bar"><i /></div>
+        <div className="rd-ld-meta rd-mono"><span>Waking up</span><span ref={num}>000</span></div>
       </div>
-      <div className="rd-ld-meta rd-mono"><span>Waking up</span><span ref={num}>000</span></div>
-      <div className="rd-ld-bar"><i /></div>
     </div>
   );
 };
@@ -112,7 +106,7 @@ const Project = ({ p, open, onToggle, onHover }: { p: (typeof PROJECTS)[number];
             </div>
           </div>
           <div className="rd-proj-media">
-            {p.image ? <img src={p.image} alt={`${p.title} preview`} decoding="async" /> : p.visual ? <Visual kind={p.visual} /> : null}
+            {p.image ? <img src={p.image} alt={`${p.title} preview`} loading="lazy" decoding="async" /> : p.visual ? <Visual kind={p.visual} /> : null}
           </div>
         </div>
       </div>
@@ -164,8 +158,13 @@ const RedesignPage = () => {
   const root = useRef<HTMLDivElement>(null);
   const orb = useRef<HTMLDivElement>(null);
 
+  const [warm, setWarm] = useState(false);
   useEffect(() => {
-    PROJECTS.forEach((q) => { if (q.image) { const im = new Image(); im.src = q.image; im.decode?.().catch(() => {}); } });
+    // warm the hover previews once the page is idle, so hover is instant but load stays light
+    let id = 0;
+    const go = () => { id = window.setTimeout(() => { setWarm(true); PROJECTS.forEach((q) => { if (q.image) { const im = new Image(); im.src = q.image; im.decode?.().catch(() => {}); } }); }, 2500); };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+    return () => { clearTimeout(id); window.removeEventListener("load", go); };
   }, []);
   useEffect(() => { document.title = "Dev Jaiswal | Full-Stack Developer"; document.documentElement.setAttribute("data-theme", "dark"); }, []);
 
@@ -259,7 +258,7 @@ const RedesignPage = () => {
       {!gone && <Loader onWake={wake} onDone={done} />}
       <a className="rd-skip" href="#stack">Skip to content</a>
       <div className="rd-progress" />
-      <div ref={orb} className="rd-orb-fixed" data-on="0" aria-hidden="true">{!isLite() && <Orb className="rd-orb" />}{isLite() && <div className="rd-orb-lite" />}<OrbDust /></div>
+      <div ref={orb} className="rd-orb-fixed" data-on="0" aria-hidden="true">{!isLite() && <OrbDust />}{!isLite() && <Orb className="rd-orb" />}{isLite() && <div className="rd-orb-lite" />}</div>
       <header className="rd-nav">
         <a href="#top" className="rd-logo rd-mono">DJ<i>.</i></a>
         <nav>
@@ -363,7 +362,7 @@ const RedesignPage = () => {
       <footer className="rd-foot rd-wrap rd-mono rd-dim"><span>© 2026 Dev Jaiswal</span><span>Hand-built in Pune. No template was harmed.</span></footer>
 
       <a href="#contact" className="rd-fab rd-btn" aria-label="Jump to contact form">Contact</a>
-      <div ref={prev} className={`rd-preview ${hoverImg ? "on" : ""}`}>{PROJECTS.filter((q) => q.image).map((q) => <img key={q.id} src={q.image} alt="" decoding="async" className={hoverImg === q.image ? "show" : ""} />)}</div>
+      <div ref={prev} className={`rd-preview ${hoverImg ? "on" : ""}`}>{warm && PROJECTS.filter((q) => q.image).map((q) => <img key={q.id} src={q.image} alt="" decoding="async" className={hoverImg === q.image ? "show" : ""} />)}</div>
     </div>
   );
 };

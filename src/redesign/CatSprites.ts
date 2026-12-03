@@ -58,3 +58,22 @@ export const bow = (): Grid => {
   rect(g, 0, 3, 3, 2, "a"); rect(g, 0, 5, 2, 3, "a");
   return toStr(g);
 };
+
+// happy: squinted eyes, pink cheeks, little open smile
+export const happy = (): Grid => {
+  const g = SIT.map((r) => [...r]);
+  // eyes become ^ ^ arcs: raise a dark cell above, drop the yellow
+  [12, 17].forEach((x) => { g[5][x] = "a"; g[6][x] = "a"; g[4][x] = "a"; });
+  g[5][11] = "a"; g[5][13] = "a"; g[5][16] = "a"; g[5][18] = "a";
+  g[7][10] = "d"; g[7][19] = "d"; g[7][14] = "b"; g[7][15] = "b";
+  g[8][14] = "i"; g[8][15] = "i";
+  return toStr(g);
+};
+// eat: head dipped toward the ground in front of the chest
+export const eat = (): Grid => {
+  const g = mk(26, 21);
+  stamp(g, SIT.slice(12).map((r) => r.slice(0, 22)), 0, 12);
+  const head = SIT.slice(0, 12).map((r) => r.slice(8, 22).replace(/e/g, "a"));
+  stamp(g, head, 11, 7);
+  return toStr(g);
+};

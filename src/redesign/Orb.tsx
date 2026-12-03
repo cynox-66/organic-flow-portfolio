@@ -22,7 +22,8 @@ void main(){
   vec3 base = mix(vec3(0.05,0.045,0.09), vec3(0.22,0.12,0.32), swirl*0.55);
   vec3 col = base * (0.35 + diff*0.9) + vec3(1.0,0.7,0.52) * fres * 0.55 + vec3(1.0) * spec * 0.55;
   float edge = smoothstep(1.0, 0.985, r);
-  gl_FragColor = vec4(col * edge, edge);
+  float al = edge * clamp(0.5 + fres * 0.9 + spec * 0.8 + (1.0 - z) * 0.1, 0.0, 1.0); // glass: see-through core, solid rim
+  gl_FragColor = vec4(col * al, al);
 }`;
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
 const Orb = ({ className = "" }: { className?: string }) => {

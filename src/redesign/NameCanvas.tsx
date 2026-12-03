@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { isLite } from "./lite";
-import { PAL, sit, run, sleep, bow } from "./CatSprites";
+import { PAL, sit, run, sleep, bow, happy, eat } from "./CatSprites";
 
 // Hero name on a canvas with an 8-bit cat living INSIDE the letters (everything is clipped to the
 // glyphs with destination-in). The cat sleeps until the page loads, wakes and stretches, wanders,
 // runs after the treat cursor, bumps into the ends of the text like a wall, hops between lines.
-type Mode = "sleep" | "wake" | "sit" | "walk" | "run" | "bump" | "hop" | "nap";
+type Mode = "sleep" | "wake" | "sit" | "walk" | "run" | "bump" | "hop" | "nap" | "eat" | "happy";
 const FISH = "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'><g fill='#ffb286'><rect x='6' y='12' width='14' height='8'/><rect x='4' y='14' width='2' height='4'/><rect x='20' y='10' width='4' height='4'/><rect x='20' y='18' width='4' height='4'/><rect x='24' y='8' width='2' height='4'/><rect x='24' y='20' width='2' height='4'/></g><g fill='#08080b'><rect x='8' y='14' width='2' height='2'/></g><g fill='#f4f1ee'><rect x='12' y='12' width='2' height='8'/></g></svg>`
 );
@@ -36,8 +36,11 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
     const mouse = { x: -999, y: -999, active: false };
     const mask = document.createElement("canvas");
     const baseY = (line: number) => lh * (line + 1) - fs * 0.02;
-    const cat = { x: 0, gy: 0, line: 1, vx: 0, dir: 1, ph: 0, mode: "sleep" as Mode, t: 0, target: 0, jt: 0, jfrom: 0, jto: 0, jh: 0, lift: 0, sx: 1, sy: 1, wakeAt: -1, stunned: 0, blinkT: 2, rot: 0, antic: 0 };
-    let S: { sit: Spr; sitB: Spr; run: Spr[]; sleep: Spr; bow: Spr } | null = null;
+    const cat = { x: 0, gy: 0, line: 1, vx: 0, dir: 1, ph: 0, mode: "sleep" as Mode, t: 0, target: 0, jt: 0, jfrom: 0, jto: 0, jh: 0, lift: 0, sx: 1, sy: 1, wakeAt: -1, stunned: 0, blinkT: 2, rot: 0, antic: 0 }
+    const treat = { on: false, x: 0, line: 1, y: 0, vy: 0, eaten: 0 };
+    const hearts: { x: number; y: number; t: number; dx: number }[] = [];
+    let heartT = 0;;
+    let S: { sit: Spr; sitB: Spr; run: Spr[]; sleep: Spr; bow: Spr; happy: Spr; eat: Spr } | null = null;
 
     const layout = () => {
       const vw = window.innerWidth;
@@ -58,7 +61,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       m.textBaseline = "alphabetic"; m.fillStyle = "#000";
       m.fillText(L1, 0, baseY(0)); m.fillText(L2, 0, baseY(1));
       cell = Math.max(3, Math.round((fs * 0.0145) * dpr)) / dpr;
-      S = { sit: mkSprite(sit(), cell, dpr), sitB: mkSprite(sit(true), cell, dpr), run: [0, 1, 2, 3, 4, 5].map((p) => mkSprite(run(p), cell, dpr)), sleep: mkSprite(sleep(), cell, dpr), bow: mkSprite(bow(), cell, dpr) };
+      S = { sit: mkSprite(sit(), cell, dpr), sitB: mkSprite(sit(true), cell, dpr), run: [0, 1, 2, 3, 4, 5].map((p) => mkSprite(run(p), cell, dpr)), sleep: mkSprite(sleep(), cell, dpr), bow: mkSprite(bow(), cell, dpr), happy: mkSprite(happy(), cell, dpr), eat: mkSprite(eat(), cell, dpr) };
       if (cat.mode === "sleep" && !cat.x) { cat.line = 1; cat.x = lineW[1] * 0.42; }
       cat.gy = baseY(cat.line); cat.x = Math.max(lo(), Math.min(hi(), cat.x || lineW[1] * 0.42));
     };
@@ -120,15 +123,28 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
         if (k > 1.0) { cat.rot = 0; cat.stunned = 0; setMode("sit"); cat.dir = -cat.dir; }
         return;
       }
-      const wantLine = mouse.active ? (mouse.y < lh * 0.95 ? 0 : 1) : cat.line;
-      if (mouse.active && wantLine !== cat.line) {
+      if (cat.mode === "eat") {
+        treat.eaten += dt; cat.dir = treat.x >= cat.x ? 1 : -1;
+        if (treat.eaten > 1.9) { treat.on = false; setMode("happy"); cat.sx = 1.08; cat.sy = 0.95; }
+        return;
+      }
+      if (cat.mode === "happy") {
+        heartT -= dt;
+        if (heartT <= 0) { heartT = 0.28; hearts.push({ x: cat.x + (Math.random() - 0.3) * cell * 6 * cat.dir, y: cat.gy - cell * 17, t: 0, dx: (Math.random() - 0.5) * 2 }); }
+        if (cat.t > 3.6 || (mouse.active && cat.t > 1.2 && Math.abs(mouse.x - cat.x) > cell * 14)) setMode("sit");
+        return;
+      }
+      const wantLine = treat.on ? treat.line : mouse.active ? (mouse.y < lh * 0.95 ? 0 : 1) : cat.line;
+      if ((treat.on || mouse.active) && wantLine !== cat.line) {
         cat.mode = "hop"; cat.jt = 0; cat.jfrom = cat.gy; cat.jto = baseY(wantLine); cat.line = wantLine; cat.jh = cell * 9;
-        cat.vx = Math.sign(mouse.x - cat.x) * fs * 0.8; cat.dir = cat.vx >= 0 ? 1 : -1; return;
+        cat.vx = Math.sign((treat.on ? treat.x : mouse.x) - cat.x) * fs * 0.8; cat.dir = cat.vx >= 0 ? 1 : -1; return;
       }
       let targetV = 0;
-      if (mouse.active) {
-        const dx = mouse.x - cat.x;
-        if (Math.abs(dx) > cell * 5) { targetV = Math.sign(dx) * Math.min(speedMax, Math.abs(dx) * 4 + fs * 0.9); if (cat.mode !== "run") { setMode("run"); cat.antic = 0.14; cat.dir = dx >= 0 ? 1 : -1; cat.sx = 1.1; cat.sy = 0.84; } }
+      if (treat.on || mouse.active) {
+        const gx = treat.on ? treat.x : mouse.x;
+        const dx = gx - cat.x;
+        if (treat.on && treat.vy === 0 && Math.abs(dx) <= cell * 7) { setMode("eat"); treat.eaten = 0; cat.vx = 0; cat.dir = dx >= 0 ? 1 : -1; return; }
+        if (Math.abs(dx) > cell * (treat.on ? 6 : 5)) { targetV = Math.sign(dx) * Math.min(speedMax, Math.abs(dx) * 4 + fs * 0.9); if (cat.mode !== "run") { setMode("run"); cat.antic = 0.14; cat.dir = dx >= 0 ? 1 : -1; cat.sx = 1.1; cat.sy = 0.84; } }
         else { if (cat.mode !== "sit") { if (cat.mode === "run") { cat.sx = 1.14; cat.sy = 0.9; } setMode("sit"); } cat.dir = dx >= 0 ? 1 : -1; }
       } else {
         if (cat.mode === "sit" && cat.t > 2 + Math.random() * 0.01) {
@@ -175,6 +191,8 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
         sp.addColorStop(0, "rgba(255,138,76,.5)"); sp.addColorStop(1, "rgba(255,138,76,0)");
         ctx.fillStyle = sp; ctx.fillRect(0, 0, W, H);
       }
+      if (treat.on) { treat.vy += dt * fs * 9; treat.y += treat.vy * dt; const gnd = baseY(treat.line); if (treat.y > gnd) { treat.y = gnd; treat.vy = treat.vy > fs * 1.2 ? -treat.vy * 0.28 : 0; } }
+      if (treat.on) { const sc = cat.mode === "eat" ? Math.max(0.15, 1 - treat.eaten / 1.9) : 1; const u = cell * 0.9 * sc, tx = treat.x, ty = treat.y - u * 2; ctx.fillStyle = "#ffb286"; ctx.fillRect(tx - u * 3, ty - u, u * 5, u * 2.4); ctx.fillRect(tx + u * 2, ty - u * 2, u * 2, u * 1.4); ctx.fillRect(tx + u * 2, ty + u * 1, u * 2, u * 1.4); ctx.fillRect(tx - u * 4, ty, u, u); ctx.fillStyle = "#e8742c"; ctx.fillRect(tx - u * 2, ty + u * 0.8, u * 4, u * 0.6); ctx.fillStyle = "#08080b"; ctx.fillRect(tx - u * 2, ty - u * 0.4, u * 0.8, u * 0.8); }
       const blink = cat.blinkT < 0;
       switch (cat.mode) {
         case "sleep": case "nap": { const br = Math.sin(t * 1.5) * 0.035 + Math.sin(t * 3) * 0.006; drawSpr(S.sleep, 1 - br * 0.4, 1 + br); zs(t); break; }
@@ -184,6 +202,8 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
           else drawSpr(cat.t % 0.3 < 0.15 ? S.sitB : S.sit, 1, 1 + Math.sin((cat.t - 1.1) * 14) * 0.03);
           break;
         }
+        case "eat": { const bob = Math.sin(cat.t * 18) > 0; drawSpr(bob ? S.eat : S.sit, 1, bob ? 0.97 : 1.0, 0); break; }
+        case "happy": { const pr = Math.sin(t * 38) * cell * 0.22; drawSpr(S.happy, 1 + Math.sin(t * 9) * 0.015, 1 + Math.sin(t * 9) * 0.02, pr); break; }
         case "run": case "walk": drawSpr(S.run[((Math.floor(cat.ph) % 6) + 6) % 6], 1, 1 + Math.abs(Math.sin(cat.ph * Math.PI * 0.5)) * 0.03); break;
         case "hop": { const k = Math.min(1, cat.jt), st = Math.sin(k * Math.PI); drawSpr(S.run[k < 0.5 ? 1 : 4], 1 - st * 0.1, 1 + st * 0.14); break; }
         case "bump": drawSpr(S.sitB, cat.sx, cat.sy, -cat.dir * cell * 1.5); stars(t); break;
@@ -192,6 +212,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       ctx.globalCompositeOperation = "destination-in";
       ctx.drawImage(mask, 0, 0, W, H);
       ctx.globalCompositeOperation = "source-over";
+      for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.t += dt; if (h.t > 1.6) { hearts.splice(i, 1); continue; } const u = cell * 0.95, hx = h.x + Math.sin(h.t * 4) * cell * 1.2 + h.dx * h.t * cell * 2, hy = h.y - h.t * cell * 9; ctx.globalAlpha = Math.min(1, (1.6 - h.t) * 1.4); ctx.fillStyle = "#ff5c8a"; [[1, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]].forEach(([a, b]) => ctx.fillRect(hx + a * u, hy + b * u, u, u)); ctx.fillStyle = "#ffc2d4"; ctx.fillRect(hx + u, hy + u, u, u); ctx.globalAlpha = 1; }
     };
 
     const mv = (e: PointerEvent) => {
@@ -201,7 +222,12 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       if (e.pointerType === "touch" && mouse.x >= 0 && mouse.x <= W && mouse.y >= 0 && mouse.y <= H) mouse.active = true;
     };
     const up = () => { if (mouse.x > -900) setTimeout(() => { if (c.matches(":hover") === false) mouse.active = false; }, 1200); };
-    const click = () => { if (["hop", "sleep", "wake", "bump"].includes(cat.mode)) return; cat.mode = "hop"; cat.jt = 0; cat.jfrom = cat.jto = cat.gy; cat.jh = cell * 8; cat.vx = cat.dir * fs * 0.3; };
+    const click = (e: MouseEvent) => {
+      if (["sleep", "wake", "bump"].includes(cat.mode)) return;
+      const r = c.getBoundingClientRect(), y = e.clientY - r.top, x = e.clientX - r.left;
+      treat.on = true; treat.line = y < lh * 0.95 ? 0 : 1; treat.x = Math.max(lo(), Math.min(lineW[treat.line] - cell * 8, x)); treat.y = Math.max(0, y - fs * 0.4); treat.vy = 1; treat.eaten = 0;
+      mouse.x = x; mouse.y = y; mouse.active = true;
+    };
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(c);
     c.style.cursor = `url("${FISH}") 16 16, pointer`;
     const start = () => { layout(); raf = requestAnimationFrame(render); };
