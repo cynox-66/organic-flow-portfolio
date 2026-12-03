@@ -14,19 +14,25 @@ const HEAD: Grid = SIT.slice(0, 12).map((r) => r.slice(8, 22));
 const closeEyes = (s: Grid) => s.map((r, j) => (j < 10 ? r.replace(/e/g, j === 5 ? "c" : "a") : r));
 export const sit = (blink = false): Grid => (blink ? closeEyes(SIT) : SIT);
 
-// running side view facing right, phase 0..3
+// running side view facing right, 6-frame gait, phase 0..5
 export const run = (phase: number): Grid => {
   const g = mk(32, 20);
-  stamp(g, HEAD, 18, 3);
+  const p = (phase % 6) / 6 * Math.PI * 2;
+  stamp(g, HEAD, 18, 3 + (phase % 3 === 0 ? 1 : 0));
   rect(g, 4, 9, 19, 7, "c"); rect(g, 4, 9, 19, 1, "a"); rect(g, 3, 10, 1, 5, "a");
-  const up = phase % 2 === 0 ? 0 : 1;
+  const sw = Math.round(Math.sin(p) * 2);
   rect(g, 2, 10, 2, 2, "a");
-  [[1, 9], [1, 8], [0, 7], [0, 6], [1, 5 - up]].forEach(([x, y]) => rect(g, x, y, 2, 1, "a"));
-  const hind = [[-3, 0], [-1, 2], [2, 0], [0, -2]][phase];
-  const front = [[3, 1], [0, -2], [-3, 0], [1, 3]][phase];
-  const leg = (x: number, dx: number, col: string) => { rect(g, x, 16, 3, 2, col); rect(g, x + dx, 17, 3, 2, col); rect(g, x + dx, 19, 3, 1, "n"); };
-  leg(5, hind[0], "a"); leg(9, hind[1], "c");
-  leg(17, front[0], "a"); leg(20, front[1], "c");
+  [[1, 9], [1, 8], [0 + (sw > 0 ? 1 : 0), 7], [0, 6 - (sw > 0 ? 1 : 0)], [1, 5 - (sw > 0 ? 2 : 0)]].forEach(([x, y]) => rect(g, x, y, 2, 1, "a"));
+  const leg = (x: number, off: number, col: string) => {
+    const ang = p + off, dx = Math.round(Math.sin(ang) * 3.5), up = Math.cos(ang) > 0.35;
+    const y = up ? 15 : 16;
+    rect(g, x, 15, 3, 2, col);
+    rect(g, x + Math.round(dx / 2), y, 3, up ? 2 : 3, col);
+    rect(g, x + dx, up ? 17 : 18, 3, up ? 1 : 2, col);
+    rect(g, x + dx, up ? 18 : 19, 3, 1, "n");
+  };
+  leg(5, 0, "a"); leg(9, Math.PI, "c");
+  leg(17, Math.PI, "a"); leg(20, 0, "c");
   return toStr(g);
 };
 export const sleep = (): Grid => [

@@ -36,7 +36,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
     const mouse = { x: -999, y: -999, active: false };
     const mask = document.createElement("canvas");
     const baseY = (line: number) => lh * (line + 1) - fs * 0.02;
-    const cat = { x: 0, gy: 0, line: 1, vx: 0, dir: 1, ph: 0, mode: "sleep" as Mode, t: 0, target: 0, jt: 0, jfrom: 0, jto: 0, jh: 0, lift: 0, sx: 1, sy: 1, wakeAt: -1, stunned: 0, blinkT: 2 };
+    const cat = { x: 0, gy: 0, line: 1, vx: 0, dir: 1, ph: 0, mode: "sleep" as Mode, t: 0, target: 0, jt: 0, jfrom: 0, jto: 0, jh: 0, lift: 0, sx: 1, sy: 1, wakeAt: -1, stunned: 0, blinkT: 2, rot: 0, antic: 0 };
     let S: { sit: Spr; sitB: Spr; run: Spr[]; sleep: Spr; bow: Spr } | null = null;
 
     const layout = () => {
@@ -57,8 +57,8 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       const m = mask.getContext("2d")!; m.setTransform(dpr, 0, 0, dpr, 0, 0); setF(m);
       m.textBaseline = "alphabetic"; m.fillStyle = "#000";
       m.fillText(L1, 0, baseY(0)); m.fillText(L2, 0, baseY(1));
-      cell = Math.max(3, Math.round((fs * 0.024) * dpr)) / dpr;
-      S = { sit: mkSprite(sit(), cell, dpr), sitB: mkSprite(sit(true), cell, dpr), run: [0, 1, 2, 3].map((p) => mkSprite(run(p), cell, dpr)), sleep: mkSprite(sleep(), cell, dpr), bow: mkSprite(bow(), cell, dpr) };
+      cell = Math.max(3, Math.round((fs * 0.0145) * dpr)) / dpr;
+      S = { sit: mkSprite(sit(), cell, dpr), sitB: mkSprite(sit(true), cell, dpr), run: [0, 1, 2, 3, 4, 5].map((p) => mkSprite(run(p), cell, dpr)), sleep: mkSprite(sleep(), cell, dpr), bow: mkSprite(bow(), cell, dpr) };
       if (cat.mode === "sleep" && !cat.x) { cat.line = 1; cat.x = lineW[1] * 0.42; }
       cat.gy = baseY(cat.line); cat.x = Math.max(lo(), Math.min(hi(), cat.x || lineW[1] * 0.42));
     };
@@ -68,7 +68,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
 
     const drawSpr = (s: Spr, sx = 1, sy = 1, dx = 0) => {
       ctx.save();
-      ctx.translate(cat.x + dx, cat.gy - cat.lift); ctx.scale(cat.dir * sx, sy);
+      ctx.translate(cat.x + dx, cat.gy - cat.lift); ctx.rotate(cat.rot * cat.dir); ctx.scale(cat.dir * sx, sy);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(s.cv, -s.w / 2, -s.h, s.w, s.h);
       ctx.restore();
@@ -93,8 +93,8 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
     const setMode = (m: Mode) => { cat.mode = m; cat.t = 0; };
     const think = (dt: number, now: number) => {
       cat.t += dt; cat.blinkT -= dt; if (cat.blinkT < -0.14) cat.blinkT = 2 + Math.random() * 3;
-      cat.sx += (1 - cat.sx) * Math.min(1, dt * 12); cat.sy += (1 - cat.sy) * Math.min(1, dt * 12);
-      const speedMax = fs * 3.4;
+      if (cat.mode !== "bump") { cat.sx += (1 - cat.sx) * Math.min(1, dt * 9); cat.sy += (1 - cat.sy) * Math.min(1, dt * 9); }
+      const speedMax = fs * 2.6;
       if (cat.mode === "sleep") {
         if (awakeRef.current) { if (cat.wakeAt < 0) cat.wakeAt = now; if (now - cat.wakeAt > 700) setMode("wake"); }
         return;
@@ -112,7 +112,12 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
         return;
       }
       if (cat.mode === "bump") {
-        if (cat.t > 1.0) { cat.stunned = 0; setMode("sit"); cat.dir = -cat.dir; }
+        const k = cat.t;
+        if (k < 0.12) { cat.sx = 0.68; cat.sy = 1.06; cat.rot = 0; cat.vx = 0; }
+        else { cat.vx += (0 - cat.vx) * Math.min(1, dt * 5); cat.x = Math.max(lo(), Math.min(hi(), cat.x + cat.vx * dt)); }
+        if (k >= 0.12 && k < 0.16) cat.vx = -cat.dir * fs * 0.7;
+        cat.rot = k > 0.12 ? Math.sin(k * 14) * 0.12 * Math.max(0, 1 - (k - 0.12) / 0.7) : 0;
+        if (k > 1.0) { cat.rot = 0; cat.stunned = 0; setMode("sit"); cat.dir = -cat.dir; }
         return;
       }
       const wantLine = mouse.active ? (mouse.y < lh * 0.95 ? 0 : 1) : cat.line;
@@ -123,8 +128,8 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       let targetV = 0;
       if (mouse.active) {
         const dx = mouse.x - cat.x;
-        if (Math.abs(dx) > cell * 5) { targetV = Math.sign(dx) * Math.min(speedMax, Math.abs(dx) * 4 + fs * 0.9); if (cat.mode !== "run") setMode("run"); }
-        else { if (cat.mode !== "sit") setMode("sit"); cat.dir = dx >= 0 ? 1 : -1; }
+        if (Math.abs(dx) > cell * 5) { targetV = Math.sign(dx) * Math.min(speedMax, Math.abs(dx) * 4 + fs * 0.9); if (cat.mode !== "run") { setMode("run"); cat.antic = 0.14; cat.dir = dx >= 0 ? 1 : -1; cat.sx = 1.1; cat.sy = 0.84; } }
+        else { if (cat.mode !== "sit") { if (cat.mode === "run") { cat.sx = 1.14; cat.sy = 0.9; } setMode("sit"); } cat.dir = dx >= 0 ? 1 : -1; }
       } else {
         if (cat.mode === "sit" && cat.t > 2 + Math.random() * 0.01) {
           const r = Math.random();
@@ -139,6 +144,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
           else targetV = Math.sign(dx) * fs * 1.1;
         }
       }
+      if (cat.antic > 0) { cat.antic -= dt; targetV = 0; cat.sx = 1.1; cat.sy = 0.84; cat.vx *= 0.5; }
       cat.vx += (targetV - cat.vx) * (1 - Math.exp(-dt * 7));
       if (Math.abs(cat.vx) > 8) cat.dir = cat.vx > 0 ? 1 : -1;
       const nx = cat.x + cat.vx * dt;
@@ -147,7 +153,8 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
         if (Math.abs(cat.vx) > fs * 1.6 && cat.mode === "run") { cat.dir = cat.x >= hi() ? 1 : -1; cat.vx = 0; setMode("bump"); cat.sx = 0.7; cat.sy = 1.05; cat.stunned = 1; }
         else { cat.vx = 0; cat.dir = -cat.dir; if (cat.mode === "walk") setMode("sit"); }
       } else cat.x = nx;
-      cat.ph += dt * (Math.abs(cat.vx) / (cell * 3.2));
+      cat.ph += dt * Math.min(14, Math.abs(cat.vx) / (cell * 3.0));
+      cat.lift = Math.abs(cat.vx) > 20 ? Math.abs(Math.sin(cat.ph * Math.PI / 3 * 2)) * cell * 0.9 : 0;
     };
 
     const render = (now: number) => {
@@ -170,15 +177,15 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       }
       const blink = cat.blinkT < 0;
       switch (cat.mode) {
-        case "sleep": case "nap": drawSpr(S.sleep, 1, 1 + Math.sin(t * 1.6) * 0.03); zs(t); break;
+        case "sleep": case "nap": { const br = Math.sin(t * 1.5) * 0.035 + Math.sin(t * 3) * 0.006; drawSpr(S.sleep, 1 - br * 0.4, 1 + br); zs(t); break; }
         case "wake": {
-          if (cat.t < 0.5) { drawSpr(S.sleep, 1, 1 + Math.sin(t * 1.6) * 0.03); }
-          else if (cat.t < 1.1) { const k = (cat.t - 0.5) / 0.6; drawSpr(S.bow, 1 + k * 0.08, 1 - k * 0.04); }
+          if (cat.t < 0.45) { const k = cat.t / 0.45; drawSpr(S.sleep, 1 - k * 0.03, 1 + Math.sin(k * Math.PI) * 0.1); }
+          else if (cat.t < 1.15) { const k = (cat.t - 0.45) / 0.7, e = 1 - Math.pow(1 - k, 3); drawSpr(S.bow, 1 + e * 0.1 - Math.sin(k * 9) * 0.01, 1 - e * 0.05 + Math.sin(k * Math.PI) * 0.03); }
           else drawSpr(cat.t % 0.3 < 0.15 ? S.sitB : S.sit, 1, 1 + Math.sin((cat.t - 1.1) * 14) * 0.03);
           break;
         }
-        case "run": case "walk": drawSpr(S.run[Math.floor(cat.ph) & 3], 1, 1 + Math.abs(Math.sin(cat.ph * Math.PI * 0.5)) * 0.03); break;
-        case "hop": drawSpr(S.run[0]); break;
+        case "run": case "walk": drawSpr(S.run[((Math.floor(cat.ph) % 6) + 6) % 6], 1, 1 + Math.abs(Math.sin(cat.ph * Math.PI * 0.5)) * 0.03); break;
+        case "hop": { const k = Math.min(1, cat.jt), st = Math.sin(k * Math.PI); drawSpr(S.run[k < 0.5 ? 1 : 4], 1 - st * 0.1, 1 + st * 0.14); break; }
         case "bump": drawSpr(S.sitB, cat.sx, cat.sy, -cat.dir * cell * 1.5); stars(t); break;
         default: drawSpr(blink ? S.sitB : S.sit, 1, 1 + Math.sin(t * 2) * 0.012);
       }

@@ -102,7 +102,7 @@ const Project = ({ p, open, onToggle, onHover }: { p: (typeof PROJECTS)[number];
             </div>
           </div>
           <div className="rd-proj-media">
-            {p.image ? <img src={p.image} alt={`${p.title} preview`} loading="lazy" decoding="async" /> : p.visual ? <Visual kind={p.visual} /> : null}
+            {p.image ? <img src={p.image} alt={`${p.title} preview`} decoding="async" /> : p.visual ? <Visual kind={p.visual} /> : null}
           </div>
         </div>
       </div>
@@ -151,6 +151,9 @@ const RedesignPage = () => {
   const root = useRef<HTMLDivElement>(null);
   const orb = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    PROJECTS.forEach((q) => { if (q.image) { const im = new Image(); im.src = q.image; im.decode?.().catch(() => {}); } });
+  }, []);
   useEffect(() => { document.title = "Dev Jaiswal | Full-Stack Developer"; document.documentElement.setAttribute("data-theme", "dark"); }, []);
 
   // cursor-following project preview (desktop)
@@ -347,7 +350,7 @@ const RedesignPage = () => {
       <footer className="rd-foot rd-wrap rd-mono rd-dim"><span>© 2026 Dev Jaiswal</span><span>Hand-built in Pune. No template was harmed.</span></footer>
 
       <a href="#contact" className="rd-fab rd-btn" aria-label="Jump to contact form">Contact</a>
-      <div ref={prev} className={`rd-preview ${hoverImg ? "on" : ""}`}>{hoverImg && <img src={hoverImg} alt="" />}</div>
+      <div ref={prev} className={`rd-preview ${hoverImg ? "on" : ""}`}>{PROJECTS.filter((q) => q.image).map((q) => <img key={q.id} src={q.image} alt="" decoding="async" className={hoverImg === q.image ? "show" : ""} />)}</div>
     </div>
   );
 };
