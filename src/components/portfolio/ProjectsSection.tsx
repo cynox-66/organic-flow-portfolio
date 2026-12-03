@@ -43,6 +43,7 @@ interface ProjectData {
   githubUrl: string;
   screenshots: string[];
   stats?: { label: string; value: string }[];
+  badge?: string;
 }
 
 // ---- Data ----
@@ -53,6 +54,7 @@ const PROJECTS: ProjectData[] = [
     thesis:
       "Integrated railway maintenance block planning: three departments' job lists solved jointly, with a human approving every plan.",
     systemType: "Full-stack",
+    badge: "Smart India Hackathon project (SIH26027), Team Aavart",
     tags: ["Next.js", "Python", "OR-Tools"],
     accent: "hsl(18, 90%, 70%)",
     highlights: [
@@ -60,7 +62,7 @@ const PROJECTS: ProjectData[] = [
       "Constraint solver places 81 of 90 jobs on a test corridor and cuts section closure by 62.6% against a serial baseline",
       "Every placement is explained, and unplaced jobs carry machine-readable reason codes",
       "Decision-support only: no plan is released until a named human approves it, enforced by a test",
-      "Built for Smart India Hackathon (SIH26027) as Team Aavart",
+      "A hackathon project: built for Smart India Hackathon (SIH26027) as Team Aavart, not a production deployment",
     ],
     architecture:
       "Department CSV/JSON feeds → validation and canonical merge → immutable hash-identified snapshot → estimate pre-pass → OR-Tools solver → explainable candidate plan → human approval gate. Next.js front end over a Python solving service.",
@@ -78,6 +80,7 @@ const PROJECTS: ProjectData[] = [
     thesis:
       "See what a code or service change could affect before you hand it to an AI. Read-only dependency and blast-radius analysis.",
     systemType: "Full-stack",
+    badge: "Innovedam 2026 entry (PS-04), Team SPD",
     tags: ["TypeScript", "MCP", "Postgres"],
     accent: "hsl(45, 100%, 70%)",
     highlights: [
@@ -834,10 +837,10 @@ const ProjectsSection = () => {
               }}
             >
               <div
-                className={`flex flex-col cursor-pointer group/proj ${
+                className={`flex flex-col gap-8 md:gap-14 md:items-center cursor-pointer group/proj ${
                   isRight
-                    ? "md:items-end md:text-right"
-                    : "md:items-start md:text-left"
+                    ? "md:flex-row-reverse md:text-right"
+                    : "md:flex-row md:text-left"
                 }`}
                 onClick={() => setActiveOverlay(i)}
                 role="button"
@@ -849,7 +852,7 @@ const ProjectsSection = () => {
                   }
                 }}
               >
-                <div className="max-w-2xl">
+                <div className="max-w-xl md:flex-1">
                   {/* System type tag */}
                   <span
                     className="inline-block px-3 py-1 rounded-full font-body text-[11px] uppercase tracking-[0.2em] mb-5"
@@ -861,6 +864,18 @@ const ProjectsSection = () => {
                   >
                     {project.systemType}
                   </span>
+                  {project.badge && (
+                    <span
+                      className="block w-fit mb-4 px-3 py-1 rounded-md font-body text-[11px] tracking-wide text-foreground/70 md:ml-0"
+                      style={{
+                        background: "hsla(18, 90%, 70%, 0.14)",
+                        border: "1px solid hsla(18, 90%, 60%, 0.3)",
+                        marginLeft: isRight ? "auto" : undefined,
+                      }}
+                    >
+                      {project.badge}
+                    </span>
+                  )}
 
                   {/* Title + inspect hint */}
                   <div
@@ -939,6 +954,40 @@ const ProjectsSection = () => {
                       </span>
                     ))}
                   </div>
+                </div>
+
+                {/* Preview tile */}
+                <div
+                  className="w-full md:w-[44%] md:shrink-0 rounded-2xl overflow-hidden transition-transform duration-500 group-hover/proj:scale-[1.02]"
+                  style={{
+                    boxShadow: "0 18px 50px rgba(30,20,10,0.18), 0 0 0 1px rgba(30,20,10,0.06)",
+                    background: "#15151A",
+                  }}
+                >
+                  {project.screenshots.length > 0 ? (
+                    <img
+                      src={project.screenshots[0]}
+                      alt={`${project.title} preview`}
+                      className="w-full h-auto block"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="p-7 grid grid-cols-3 gap-4 text-left">
+                      {(project.stats ?? []).map((st) => (
+                        <div key={st.label}>
+                          <div
+                            className="font-display font-bold"
+                            style={{ fontSize: 28, lineHeight: 1.1, color: project.accent }}
+                          >
+                            {st.value}
+                          </div>
+                          <div className="font-mono text-[10px] mt-1.5" style={{ color: "rgba(255,255,255,0.55)" }}>
+                            {st.label}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
