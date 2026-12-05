@@ -22,6 +22,7 @@ import { isLite } from "./lite";
 import "./redesign.css";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const STACK = ["Next.js", "React", "Node.js", "Python", "TypeScript", "Postgres", "SQLite", "MCP", "Electron", "Vercel"];
 
@@ -161,8 +162,8 @@ const RedesignPage = () => {
   const wake = useCallback(() => setReady(true), []);
   const done = useCallback(() => setGone(true), []);
   const [open, setOpen] = useState<string | null>("01");
-  const [silk, setSilk] = useState(!isLite());
-  useEffect(() => { if (silk) return; const t = setTimeout(() => setSilk(true), 2500); return () => clearTimeout(t); }, [silk]);
+  const [silk, setSilk] = useState(true);
+  
   const [layer, setLayer] = useState("ui");
   const [hoverImg, setHoverImg] = useState<string | null>(null);
   const prev = useRef<HTMLDivElement>(null);
@@ -194,19 +195,35 @@ const RedesignPage = () => {
     const ctx = gsap.context(() => {
       gsap.from(".rd-name canvas", { opacity: 0, y: 40, duration: 1.1, ease: "expo.out" });
       gsap.from(".rd-hero-fade", { opacity: 0, y: 18, duration: 0.9, stagger: 0.08, delay: 0.45, ease: "power3.out" });
+      const lite0 = isLite();
+      // Scroll reveals run on an IntersectionObserver with a bottom margin, so they start BEFORE the
+      // element enters the screen. Slow scrolling can no longer leave a section waiting. Content is
+      // only hidden if it is below the fold, 
+      const pending = new Map<Element, () => void>();
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const run = pending.get(e.target); if (run) { pending.delete(e.target); io.unobserve(e.target); run(); }
+      }), { rootMargin: "0px 0px 18% 0px" });
+      const onceVisible = (el: Element, run: () => void) => { pending.set(el, run); io.observe(el); };
       gsap.utils.toArray<HTMLElement>(".rd-reveal").forEach((el) => {
-        gsap.from(el, { opacity: 0, y: 36, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+        if (el.closest("#contact") && lite0) return; // the contact form is never hidden on phones
+        if (el.getBoundingClientRect().top < window.innerHeight) return;
+        el.classList.add("rd-hide");
+        onceVisible(el, () => el.classList.remove("rd-hide"));
       });
-      gsap.to(".rd-hero-bg", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".rd-hero", start: "top top", end: "bottom top", scrub: true } });
+      if (!lite0) gsap.to(".rd-hero-bg", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".rd-hero", start: "top top", end: "bottom top", scrub: true } });
       gsap.utils.toArray<HTMLElement>(".rd-sec h2").forEach((h) => {
+        const play = (t: gsap.core.Animation) => onceVisible(h, () => t.play());
         if (h.hasAttribute("data-rich")) {
-          gsap.from(h.querySelectorAll(".rd-w > span"), { yPercent: 115, rotate: 4, duration: 0.9, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 88%" } });
-          gsap.from(h.querySelector(".rd-dot"), { scale: 0, rotate: -90, duration: 0.9, delay: 0.7, ease: "back.out(2)", scrollTrigger: { trigger: h, start: "top 88%" } });
+          play(gsap.from(h.querySelectorAll(".rd-w > span"), { yPercent: 115, rotate: 4, duration: 0.6, stagger: 0.035, ease: "expo.out", paused: true }));
+          gsap.from(h.querySelector(".rd-dot"), { scale: 0, rotate: -90, duration: 0.6, delay: 0.3, ease: "back.out(2)", paused: true });
+          const dot = gsap.getTweensOf(h.querySelector(".rd-dot"))[0];
+          onceVisible(h.querySelector(".rd-dot")!, () => dot.play());
           return;
         }
         const words = h.textContent!.split(" ");
         h.innerHTML = words.map((w) => `<span class="rd-w"><span>${w}</span></span>`).join(" ");
-        gsap.from(h.querySelectorAll(".rd-w > span"), { yPercent: 115, rotate: 4, duration: 0.9, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 88%" } });
+        play(gsap.from(h.querySelectorAll(".rd-w > span"), { yPercent: 115, rotate: 4, duration: 0.6, stagger: 0.035, ease: "expo.out", paused: true }));
       });
       // orb follows the page: one pose per section
       const lite = isLite();
@@ -218,7 +235,7 @@ const RedesignPage = () => {
       gsap.set(orb.current, { ...poses.top, x: vw * 0.5, y: 100 });
       ["top", "stack", "work", "contact"].forEach((k) => ScrollTrigger.create({ trigger: "#" + k, start: "top 55%", end: "bottom 55%", onEnter: () => go(k), onEnterBack: () => go(k) }));
       // mono eyebrows decode on scroll
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!lite0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.utils.toArray<HTMLElement>(".rd-sec .rd-mono.rd-accent").forEach((el) => {
           const txt = el.textContent || ""; const o = { p: 0 };
           ScrollTrigger.create({ trigger: el, start: "top 92%", once: true, onEnter: () => gsap.to(o, { p: 1, duration: 0.9, ease: "none", onUpdate: () => {
@@ -259,7 +276,8 @@ const RedesignPage = () => {
     const gm = (e: PointerEvent) => { if (!glow) return; const r = glow.getBoundingClientRect(); glow.style.setProperty("--mx", e.clientX - r.left + "px"); glow.style.setProperty("--my", e.clientY - r.top + "px"); };
     if (fine) window.addEventListener("pointermove", gm);
     cleanups.push(() => window.removeEventListener("pointermove", gm));
-    const bar = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => { root.current?.style.setProperty("--prog", String(s.progress)); } });
+    const prog = root.current!.querySelector<HTMLElement>(".rd-progress");
+    const bar = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => { prog?.style.setProperty("--prog", String(s.progress)); } });
     const t = setTimeout(() => ScrollTrigger.refresh(), 300);
     return () => { clearTimeout(t); sc.kill(); fabHide.kill(); heroHide.kill(); bar.kill(); cleanups.forEach((f) => f()); ctx.revert(); };
   }, [ready]);
@@ -280,7 +298,7 @@ const RedesignPage = () => {
 
       <main>
       <section id="top" className="rd-hero">
-        {silk && <Silk className="rd-hero-bg" />}
+        {silk && !isLite() ? <Silk className="rd-hero-bg" /> : <div className="rd-hero-bg rd-hero-bg-lite" aria-hidden="true" />}
         <div className="rd-hero-shade" />
         <div className="rd-wrap rd-hero-inner">
           <p className="rd-mono rd-hero-fade rd-accent">Full-stack dev · Pune · ships things</p>

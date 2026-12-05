@@ -257,3 +257,28 @@ b,strong{font-weight:bolder}
 .rd-faq summary:hover{color:var(--acc)}
 .rd-faq details p{padding:0 0 24px;max-width:68ch;color:var(--dim);font-size:17px;line-height:1.65}
 .rd-faq summary:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
+
+/* ---- scroll reveals (CSS, compositor only) ---- */
+.rd-reveal{transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.rd-reveal.rd-hide{opacity:0;transform:translate3d(0,26px,0)}
+.rd-hero-bg-lite{background:radial-gradient(120% 70% at 70% 20%,rgba(150,95,255,.34),rgba(8,8,11,0) 60%),radial-gradient(90% 60% at 20% 85%,rgba(255,150,100,.26),rgba(8,8,11,0) 62%),#0a0a0e}
+@media (max-width:860px){
+  /* nav: difference blend + blur re-composite the whole page every scroll frame on phones */
+  .rd-nav{mix-blend-mode:normal}
+  .rd-nav.scrolled{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,8,11,.94)}
+  .rd-glow{animation:none}
+  .rd-hero{align-items:center;padding-top:76px}
+  .rd-hero-inner{padding-bottom:48px}
+  .rd-hero h1,.rd-name{margin-top:10px}
+  .rd-sec{padding-top:64px;padding-bottom:64px}
+  .rd-contact{padding-top:48px;padding-bottom:24px}
+  .rd-sec h2{margin:10px 0 18px}
+  .rd-cat-wrap{width:104px;margin:0 0 14px -4px}.rd-cat{width:104px}
+  .rd-say{left:70px}
+  .rd-form{margin-top:8px}
+  .rd-proj-body{transition-duration:.3s}
+  .rd-proj-body>div{contain:paint}
+  .rd-orb-fixed{will-change:auto}
+  .rd-marquee{padding:14px 0}
+}
+.rd-proj-body>div{contain:layout paint}

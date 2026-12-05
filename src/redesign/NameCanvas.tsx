@@ -45,7 +45,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
     const layout = () => {
       const vw = window.innerWidth;
       fs = vw <= 860 ? Math.min(140, Math.max(64, vw * 0.24)) : Math.min(260, Math.max(76, vw * 0.17));
-      dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       const setF = (x: CanvasRenderingContext2D) => { x.font = `800 ${fs}px "Bricolage Grotesque", sans-serif`; (x as any).letterSpacing = `${-0.03 * fs}px`; };
       lh = fs * 0.86; setF(ctx);
       const meas = () => [Math.ceil(ctx.measureText(L1).width), Math.ceil(ctx.measureText(L2).width)];
@@ -60,7 +60,7 @@ const NameCanvas = ({ awake = true }: { awake?: boolean }) => {
       const m = mask.getContext("2d")!; m.setTransform(dpr, 0, 0, dpr, 0, 0); setF(m);
       m.textBaseline = "alphabetic"; m.fillStyle = "#000";
       m.fillText(L1, 0, baseY(0)); m.fillText(L2, 0, baseY(1));
-      cell = Math.max(3, Math.round((fs * 0.0145) * dpr)) / dpr;
+      cell = lite ? Math.max(1.5, Math.round(fs * 0.0215 * dpr)) / dpr : Math.max(3, Math.round((fs * 0.0145) * dpr)) / dpr;
       S = { sit: mkSprite(sit(), cell, dpr), sitB: mkSprite(sit(true), cell, dpr), run: [0, 1, 2, 3, 4, 5].map((p) => mkSprite(run(p), cell, dpr)), sleep: mkSprite(sleep(), cell, dpr), bow: mkSprite(bow(), cell, dpr), happy: mkSprite(happy(), cell, dpr), eat: mkSprite(eat(), cell, dpr) };
       if (cat.mode === "sleep" && !cat.x) { cat.line = 1; cat.x = lineW[1] * 0.42; }
       cat.gy = baseY(cat.line); cat.x = Math.max(lo(), Math.min(hi(), cat.x || lineW[1] * 0.42));
